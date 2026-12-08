@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS4 Companion Bridge</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="title">DS4 Bridge <span class="badge" id="st-ds4">DS4: --</span> <span class="badge" id="st-ble">BLE: --</span></div>
+    <div class="meta">Rate: <span id="st-hz">0</span> Hz | Heap: <span id="st-heap">--</span> KB | <span id="st-bat">--</span></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="monitor">Monitor</button>
+    <button class="tab" data-tab="gyro">Gyro</button>
+    <button class="tab" data-tab="remap">Remap</button>
+    <button class="tab" data-tab="cal">Calibrate</button>
+    <button class="tab" data-tab="profiles">Profiles</button>
+    <button class="tab" data-tab="device">Device</button>
+  </nav>
+
+  <main>
+    <section id="tab-monitor" class="panel active">
+      <div class="card">
+        <h3>Gyro Live (deg/s)</h3>
+        <canvas id="gyroCanvas" width="320" height="140"></canvas>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Left Stick</h3>
+          <canvas id="stickL" width="120" height="120"></canvas>
+        </div>
+        <div class="card">
+          <h3>Right Stick</h3>
+          <canvas id="stickR" width="120" height="120"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Triggers & Buttons</h3>
+        <div class="row">L2 <progress id="bar-l2" max="255" value="0"></progress> R2 <progress id="bar-r2" max="255" value="0"></progress></div>
+        <div id="btn-pills" class="pills"></div>
+      </div>
+    </section>
+
+    <section id="tab-gyro" class="panel">
+      <div class="card">
+        <h3>Gyro Mapping</h3>
+        <label>Mode <select id="g-mode"><option value="off">Off</option><option value="right_stick">Right Stick</option><option value="left_stick">Left Stick</option><option value="steering">Steering (Roll)</option></select></label>
+        <label>Output X Source <select id="g-ax"><option value="0">None</option><option value="1">Pitch (X)</option><option value="2">Yaw (Y)</option><option value="3">Roll (Z)</option></select></label>
+        <label>Output Y Source <select id="g-ay"><option value="0">None</option><option value="1">Pitch (X)</option><option value="2">Yaw (Y)</option><option value="3">Roll (Z)</option></select></label>
+        <label>Sens X <input type="range" id="g-sx" min="0.1" max="5" step="0.1" /><span id="v-sx"></span></label>
+        <label>Sens Y <input type="range" id="g-sy" min="0.1" max="5" step="0.1" /><span id="v-sy"></span></label>
+        <label>Sens Z <input type="range" id="g-sz" min="0.1" max="5" step="0.1" /><span id="v-sz"></span></label>
+        <label><input type="checkbox" id="g-ix" /> Invert X</label>
+        <label><input type="checkbox" id="g-iy" /> Invert Y</label>
+        <label><input type="checkbox" id="g-iz" /> Invert Z</label>
+        <label>Deadzone <input type="range" id="g-dz" min="0" max="0.3" step="0.01" /><span id="v-dz"></span></label>
+        <label>Smoothing <input type="range" id="g-sm" min="0" max="0.95" step="0.05" /><span id="v-sm"></span></label>
+        <label>Curve <input type="range" id="g-cv" min="0.4" max="2.5" step="0.1" /><span id="v-cv"></span></label>
+        <label>Activation Button <select id="g-act"></select></label>
+        <label>Recenter Button <select id="g-rec"></select></label>
+        <button class="btn primary" onclick="saveConfig()">Apply & Save</button>
+      </div>
+    </section>
+
+    <section id="tab-remap" class="panel">
+      <div class="card">
+        <h3>Touchpad</h3>
+        <label>Mode <select id="tp-mode"><option value="disabled">Disabled</option><option value="button">Button</option><option value="right_stick">Right Stick</option><option value="left_stick">Left Stick</option></select></label>
+        <label>Click HID Button <input type="number" id="tp-btn" min="1" max="16" /></label>
+      </div>
+      <div class="card">
+        <h3>Button Remaps</h3>
+        <div id="remap-list"></div>
+        <button class="btn" onclick="addRemapRow()">+ Add Rule</button>
+        <button class="btn primary" onclick="saveConfig()">Apply & Save</button>
+      </div>
+    </section>
+
+    <section id="tab-cal" class="panel">
+      <div class="card">
+        <h3>Gyro Calibration</h3>
+        <p>Place controller on a flat, still surface before calibrating.</p>
+        <button class="btn primary" onclick="calibrateGyro()">Calibrate Gyro</button>
+        <button class="btn" onclick="recenterGyro()">Recenter</button>
+        <div id="cal-status">Idle</div>
+      </div>
+      <div class="card">
+        <h3>Stick Deadzones</h3>
+        <label>Left Stick Deadzone <input type="range" id="st-ldz" min="0" max="0.35" step="0.01" /><span id="v-ldz"></span></label>
+        <label>Right Stick Deadzone <input type="range" id="st-rdz" min="0" max="0.35" step="0.01" /><span id="v-rdz"></span></label>
+        <button class="btn primary" onclick="saveConfig()">Apply & Save</button>
+      </div>
+    </section>
+
+    <section id="tab-profiles" class="panel">
+      <div class="card">
+        <h3>Profiles</h3>
+        <div id="profile-list"></div>
+        <div class="row">
+          <input type="text" id="new-prof-name" placeholder="New profile name" />
+          <button class="btn primary" onclick="createProfile()">Create</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Import / Export JSON</h3>
+        <textarea id="json-box" rows="6"></textarea>
+        <div class="row">
+          <button class="btn" onclick="exportJson()">Export</button>
+          <button class="btn primary" onclick="importJson()">Import</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-device" class="panel">
+      <div class="card">
+        <h3>Lightbar & Display</h3>
+        <label>Lightbar Color <input type="color" id="d-color" value="#0040ff" /></label>
+        <label>Lightbar Brightness <input type="range" id="d-lb" min="0" max="255" /></label>
+        <label>Display Brightness <input type="range" id="d-db" min="10" max="255" /></label>
+        <label>Theme <select id="d-theme"><option value="default">Default Dark</option><option value="amoled">AMOLED Mono</option><option value="sky">Sky Light</option></select></label>
+      </div>
+      <div class="card">
+        <h3>Wi-Fi</h3>
+        <label>Mode <select id="w-mode"><option value="ap">Access Point (AP)</option><option value="sta">Join Wi-Fi (STA)</option></select></label>
+        <label>AP SSID <input type="text" id="w-ap-ssid" /></label>
+        <label>AP Pass <input type="password" id="w-ap-pass" /></label>
+        <label>STA SSID <input type="text" id="w-sta-ssid" /></label>
+        <label>STA Pass <input type="password" id="w-sta-pass" /></label>
+        <button class="btn primary" onclick="saveConfig()">Apply & Save</button>
+      </div>
+      <div class="card">
+        <h3>System</h3>
+        <p>DS4 Companion Bridge FW BY DNZEEY (v1.0)</p>
+        <button class="btn danger" onclick="factoryReset()">Factory Reset</button>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

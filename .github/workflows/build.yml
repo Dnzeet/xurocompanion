@@ -1,0 +1,65 @@
+name: Build DS4 Bridge Firmware
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini', 'partitions_16mb.csv') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Install PlatformIO & esptool
+        run: |
+          pip install --upgrade platformio esptool
+
+      - name: Build firmware & LittleFS image
+        run: |
+          pio run -e ttgo-t-display
+          pio run -e ttgo-t-display -t buildfs
+
+      - name: Prepare release binaries & merged firmware.bin
+        run: |
+          mkdir -p dist
+          BUILD_DIR=".pio/build/ttgo-t-display"
+          cp "$BUILD_DIR/bootloader.bin" dist/bootloader.bin
+          cp "$BUILD_DIR/partitions.bin" dist/partitions.bin
+          cp "$BUILD_DIR/firmware.bin" dist/firmware.bin
+          cp "$BUILD_DIR/littlefs.bin" dist/littlefs.bin
+
+          BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32* -name "boot_app0.bin" | head -n 1)
+          esptool.py --chip esp32 merge_bin -o dist/merged-firmware.bin \
+            --flash_mode dio --flash_freq 80m --flash_size 16MB \
+            0x1000 dist/bootloader.bin \
+            0x8000 dist/partitions.bin \
+            0xe000 "$BOOT_APP0" \
+            0x10000 dist/firmware.bin \
+            0x410000 dist/littlefs.bin
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds4-bridge-ttgo-16mb
+          path: |
+            dist/merged-firmware.bin
+            dist/bootloader.bin
+            dist/partitions.bin
+            dist/firmware.bin
+            dist/littlefs.bin
