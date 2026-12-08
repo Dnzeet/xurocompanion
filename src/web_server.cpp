@@ -3,6 +3,7 @@
 #include "ds4_input.h"
 #include "gyro_processor.h"
 #include "remap_engine.h"
+#include <array>
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <ESPAsyncWebServer.h>
