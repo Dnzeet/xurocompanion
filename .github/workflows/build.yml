@@ -51,7 +51,7 @@ jobs:
             0x8000 dist/partitions.bin \
             0xe000 "$BOOT_APP0" \
             0x10000 dist/firmware.bin \
-            0x310000 dist/littlefs.bin
+            0x190000 dist/littlefs.bin
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
