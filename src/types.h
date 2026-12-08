@@ -18,7 +18,7 @@ enum class Ds4Button : uint8_t {
     OPTIONS,
     L3,
     R3,
-    PS,
+    PS_HOME,
     TOUCHPAD,
     DPAD_UP,
     DPAD_DOWN,
@@ -36,13 +36,13 @@ enum class GyroMode : uint8_t {
 
 enum class RemapMode : uint8_t {
     NORMAL = 0,
-    DISABLED = 1,
+    BLOCKED = 1,
     TOGGLE = 2,
     TURBO = 3
 };
 
 enum class TouchpadMode : uint8_t {
-    DISABLED = 0,
+    OFF = 0,
     BUTTON = 1,
     RIGHT_STICK = 2,
     LEFT_STICK = 3

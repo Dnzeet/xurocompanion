@@ -25,7 +25,7 @@ uint8_t defaultHidButton(Ds4Button btn) {
         case Ds4Button::OPTIONS:  return 10;
         case Ds4Button::L3:       return 11;
         case Ds4Button::R3:       return 12;
-        case Ds4Button::PS:       return 13;
+        case Ds4Button::PS_HOME:  return 13;
         case Ds4Button::TOUCHPAD: return 14;
         default:                  return 0;
     }
@@ -139,7 +139,7 @@ HidGamepadReport process(const Ds4State& ds4,
         overridden[srcIdx] = true;
         bool pressed = ds4_input::isButtonPressed(ds4, rule.src);
 
-        if (rule.mode == RemapMode::DISABLED || rule.dstButton == 0 || rule.dstButton > 16) {
+        if (rule.mode == RemapMode::BLOCKED || rule.dstButton == 0 || rule.dstButton > 16) {
             s_prevPressed[srcIdx] = pressed;
             continue;
         }

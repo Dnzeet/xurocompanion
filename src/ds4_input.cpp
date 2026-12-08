@@ -162,7 +162,7 @@ bool isButtonPressed(const Ds4State& s, Ds4Button btn) {
         case Ds4Button::R3:         return (s.buttons & BUTTON_THUMB_R) != 0;
         case Ds4Button::SHARE:      return (s.miscButtons & MISC_BUTTON_SELECT) != 0;
         case Ds4Button::OPTIONS:    return (s.miscButtons & MISC_BUTTON_START) != 0;
-        case Ds4Button::PS:         return (s.miscButtons & MISC_BUTTON_SYSTEM) != 0;
+        case Ds4Button::PS_HOME:    return (s.miscButtons & MISC_BUTTON_SYSTEM) != 0;
         case Ds4Button::TOUCHPAD:   return s.touchClick;
         case Ds4Button::DPAD_UP:    return (s.dpad & DPAD_UP) != 0;
         case Ds4Button::DPAD_DOWN:  return (s.dpad & DPAD_DOWN) != 0;
@@ -187,7 +187,7 @@ const char* buttonToName(Ds4Button btn) {
         case Ds4Button::OPTIONS:    return "OPTIONS";
         case Ds4Button::L3:         return "L3";
         case Ds4Button::R3:         return "R3";
-        case Ds4Button::PS:         return "PS";
+        case Ds4Button::PS_HOME:    return "PS";
         case Ds4Button::TOUCHPAD:   return "TOUCHPAD";
         case Ds4Button::DPAD_UP:    return "DPAD_UP";
         case Ds4Button::DPAD_DOWN:  return "DPAD_DOWN";

@@ -34,7 +34,7 @@ GyroMode strToGyroMode(const char* s) {
 
 const char* remapModeToStr(RemapMode m) {
     switch (m) {
-        case RemapMode::DISABLED: return "disabled";
+        case RemapMode::BLOCKED:  return "disabled";
         case RemapMode::TOGGLE:   return "toggle";
         case RemapMode::TURBO:    return "turbo";
         default:                  return "normal";
@@ -43,7 +43,7 @@ const char* remapModeToStr(RemapMode m) {
 
 RemapMode strToRemapMode(const char* s) {
     if (!s) return RemapMode::NORMAL;
-    if (strcmp(s, "disabled") == 0) return RemapMode::DISABLED;
+    if (strcmp(s, "disabled") == 0) return RemapMode::BLOCKED;
     if (strcmp(s, "toggle") == 0)   return RemapMode::TOGGLE;
     if (strcmp(s, "turbo") == 0)    return RemapMode::TURBO;
     return RemapMode::NORMAL;
@@ -75,7 +75,7 @@ const char* touchModeToStr(TouchpadMode m) {
 
 TouchpadMode strToTouchMode(const char* s) {
     if (!s) return TouchpadMode::BUTTON;
-    if (strcmp(s, "disabled") == 0)    return TouchpadMode::DISABLED;
+    if (strcmp(s, "disabled") == 0)    return TouchpadMode::OFF;
     if (strcmp(s, "right_stick") == 0) return TouchpadMode::RIGHT_STICK;
     if (strcmp(s, "left_stick") == 0)  return TouchpadMode::LEFT_STICK;
     return TouchpadMode::BUTTON;
