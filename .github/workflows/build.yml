@@ -22,9 +22,9 @@ jobs:
           path: |
             ~/.cache/pip
             ~/.platformio
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini', 'partitions_16mb.csv') }}
+          key: v2-${{ runner.os }}-pio-${{ hashFiles('platformio.ini', 'partitions_16mb.csv') }}
           restore-keys: |
-            ${{ runner.os }}-pio-
+            v2-${{ runner.os }}-pio-
 
       - name: Install PlatformIO & esptool
         run: |
